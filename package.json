@@ -1,0 +1,17 @@
+{
+  "name": "model-experience-studio",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Model experience workspace for text, speech, vision, and omni models.",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test",
+    "check": "node --check server.js && node --check public/app.js && node --test",
+    "smoke": "node scripts/smoke.js"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

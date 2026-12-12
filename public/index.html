@@ -1,0 +1,637 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="面向文本、语音、视觉和全模态模型的统一体验与调试工作台"
+    />
+    <title>模型体验中心</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <a class="brand" href="/" aria-label="模型体验中心首页">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 40 40" fill="none">
+              <path d="M9 12.5 20 6l11 6.5v15L20 34 9 27.5v-15Z" stroke="currentColor" stroke-width="2"/>
+              <path d="m14 20 4 4 8-9" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+          <span class="brand-copy">
+            <strong>模型体验中心</strong>
+            <small>MODEL EXPERIENCE</small>
+          </span>
+        </a>
+
+        <nav class="primary-nav" aria-label="模型类型">
+          <p class="nav-label">体验空间</p>
+          <button class="nav-item is-active" type="button" data-view="text">
+            <span class="nav-icon">
+              <svg viewBox="0 0 24 24" fill="none">
+                <path d="M5 6.5h14M5 11.5h10M5 16.5h7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                <path d="M17 14.5v5m-2.5-2.5h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+              </svg>
+            </span>
+            <span><strong>文本对话</strong><small>文本模型调试</small></span>
+          </button>
+          <button class="nav-item" type="button" data-view="voice">
+            <span class="nav-icon">
+              <svg viewBox="0 0 24 24" fill="none">
+                <rect x="9" y="3.5" width="6" height="11" rx="3" stroke="currentColor" stroke-width="1.8"/>
+                <path d="M6 11.5a6 6 0 0 0 12 0M12 17.5V21m-3 0h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+              </svg>
+            </span>
+            <span><strong>语音工坊</strong><small>ASR · TTS</small></span>
+          </button>
+          <button class="nav-item" type="button" data-view="vision">
+            <span class="nav-icon">
+              <svg viewBox="0 0 24 24" fill="none">
+                <path d="M3.5 12s3.2-5.5 8.5-5.5 8.5 5.5 8.5 5.5-3.2 5.5-8.5 5.5S3.5 12 3.5 12Z" stroke="currentColor" stroke-width="1.8"/>
+                <circle cx="12" cy="12" r="2.7" stroke="currentColor" stroke-width="1.8"/>
+              </svg>
+            </span>
+            <span><strong>视觉理解</strong><small>图像分析与问答</small></span>
+          </button>
+          <button class="nav-item" type="button" data-view="omni">
+            <span class="nav-icon">
+              <svg viewBox="0 0 24 24" fill="none">
+                <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.8"/>
+                <path d="M12 3.5v3M12 17.5v3M3.5 12h3M17.5 12h3M6 6l2.1 2.1M15.9 15.9 18 18M18 6l-2.1 2.1M8.1 15.9 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+              </svg>
+            </span>
+            <span><strong>全模态</strong><small>跨模态理解与生成</small></span>
+          </button>
+        </nav>
+
+        <div class="sidebar-bottom">
+          <button class="provider-card" id="providerCard" type="button">
+            <span class="provider-card-head">
+              <span class="eyebrow">连接状态</span>
+              <span class="status-dot" id="globalStatusDot"></span>
+            </span>
+            <span class="provider-card-title" id="globalStatusTitle">正在检查服务</span>
+            <span class="provider-card-copy">查看云端模型与 OSS 配置</span>
+          </button>
+          <p class="sidebar-version">Experience Studio · v1.0</p>
+        </div>
+      </aside>
+
+      <main class="main-area">
+        <header class="topbar">
+          <div class="topbar-title">
+            <span>工作台</span>
+            <i>/</i>
+            <strong id="breadcrumbTitle">文本对话</strong>
+          </div>
+          <div class="topbar-actions">
+            <button class="text-button" type="button" id="openGuideButton">
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <circle cx="10" cy="10" r="7" stroke="currentColor" stroke-width="1.5"/>
+                <path d="M10 13.5v-1.2c0-1.1 1.7-1.3 1.7-2.8A1.8 1.8 0 0 0 9.8 7.6c-1 0-1.7.6-1.8 1.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                <circle cx="10" cy="15" r=".8" fill="currentColor"/>
+              </svg>
+              接入指南
+            </button>
+            <button class="icon-button" type="button" id="refreshStatusButton" title="刷新连接状态" aria-label="刷新连接状态">
+              <svg viewBox="0 0 20 20" fill="none">
+                <path d="M16 7a6.5 6.5 0 1 0 .2 5.6M16 3v4h-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+          </div>
+        </header>
+
+        <div class="page-scroll">
+          <section class="view is-active" id="view-text" data-view-panel="text">
+            <div class="view-heading">
+              <div>
+                <span class="section-kicker">TEXT GENERATION</span>
+                <h1>文本对话</h1>
+                <p>自由切换文本模型，实时修改系统提示词与生成参数。</p>
+              </div>
+              <div class="heading-actions">
+                <span class="mode-badge" id="textModeBadge">演示模式</span>
+                <label class="model-picker">
+                  <span>模型</span>
+                  <select id="textModelSelect" aria-label="文本模型"></select>
+                </label>
+              </div>
+            </div>
+
+            <div class="primary-grid text-grid">
+              <section class="surface chat-surface">
+                <header class="surface-header">
+                  <div>
+                    <span class="live-indicator"><i></i> 实时对话</span>
+                    <h2>对话画布</h2>
+                  </div>
+                  <button class="quiet-button" type="button" id="clearTextChat">
+                    <svg viewBox="0 0 20 20" fill="none">
+                      <path d="M4 5.5h12M8 5.5V4h4v1.5M6.2 5.5l.7 10h6.2l.7-10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    清空
+                  </button>
+                </header>
+                <div class="messages" id="textMessages" aria-live="polite">
+                  <article class="message assistant-message welcome-message">
+                    <div class="assistant-avatar">AI</div>
+                    <div class="message-body">
+                      <div class="message-meta"><strong>模型助手</strong><span>随时开始</span></div>
+                      <div class="message-content">
+                        <p>你好，我会按照右侧的系统提示词和生成参数与你对话。</p>
+                        <p class="muted-copy">试试一个复杂问题，观察参数变化对回答风格和长度的影响。</p>
+                      </div>
+                      <div class="suggestion-row">
+                        <button class="suggestion" type="button" data-prompt="请把以下业务需求整理成结构清晰的产品方案：面向企业知识库的智能问答，需要支持权限隔离、引用溯源和本地文件上传。">整理产品方案</button>
+                        <button class="suggestion" type="button" data-prompt="用通俗语言解释大模型的 Temperature 和 Top P 分别控制什么，并给出推荐配置。">解释调试参数</button>
+                        <button class="suggestion" type="button" data-prompt="请写一段 150 字左右的模型体验平台发布文案，语气专业、克制。">生成发布文案</button>
+                      </div>
+                    </div>
+                  </article>
+                </div>
+                <div class="composer">
+                  <textarea id="textPrompt" rows="3" maxlength="12000" placeholder="输入消息，Enter 发送，Shift + Enter 换行"></textarea>
+                  <div class="composer-footer">
+                    <span class="keyboard-hint">内容仅在当前会话中使用</span>
+                    <button class="primary-button send-button" type="button" id="sendTextButton">
+                      <span>发送</span>
+                      <svg viewBox="0 0 20 20" fill="none">
+                        <path d="m4 10 11-6-3.4 12-2.2-4.1L4 10Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+                        <path d="m9.4 11.9 3-3.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+              </section>
+
+              <aside class="surface inspector" data-parameter-panel>
+                <header class="inspector-header">
+                  <div>
+                    <span class="section-kicker">MODEL CONFIG</span>
+                    <h2>调试参数</h2>
+                  </div>
+                  <button class="icon-button subtle" type="button" data-reset-params title="恢复默认参数" aria-label="恢复默认参数">
+                    <svg viewBox="0 0 20 20" fill="none">
+                      <path d="M4.5 7.5A6 6 0 1 1 4 12M4.5 3.5v4h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                  </button>
+                </header>
+
+                <div class="inspector-scroll">
+                  <label class="field-group">
+                    <span class="field-label">
+                      <span>系统提示词</span>
+                      <span id="systemPromptCount">0 / 4000</span>
+                    </span>
+                    <textarea id="systemPrompt" rows="7" maxlength="4000" placeholder="描述模型的角色、任务、语气和约束条件...">你是一位严谨、清晰的企业级 AI 助手。回答应结构化，优先给出结论，并在不确定时明确说明。</textarea>
+                  </label>
+
+                  <div class="field-divider"></div>
+
+                  <label class="slider-field">
+                    <span class="slider-head">
+                      <span>
+                        <strong>Temperature</strong>
+                        <small>控制回答的随机性</small>
+                      </span>
+                      <output id="temperatureValue">0.70</output>
+                    </span>
+                    <input id="temperature" class="range" type="range" min="0" max="2" value="0.7" step="0.1" />
+                    <span class="range-scale"><i>严谨</i><i>发散</i></span>
+                  </label>
+
+                  <label class="slider-field">
+                    <span class="slider-head">
+                      <span>
+                        <strong>Top P</strong>
+                        <small>控制候选词采样范围</small>
+                      </span>
+                      <output id="topPValue">0.80</output>
+                    </span>
+                    <input id="topP" class="range" type="range" min="0" max="1" value="0.8" step="0.05" />
+                  </label>
+
+                  <label class="numeric-field">
+                    <span>
+                      <strong>最大输出长度</strong>
+                      <small>单位：Token</small>
+                    </span>
+                    <input id="maxTokens" type="number" min="1" max="8192" step="64" value="4096" />
+                  </label>
+
+                  <div class="parameter-note">
+                    <svg viewBox="0 0 20 20" fill="none">
+                      <path d="M10 17a7 7 0 1 0 0-14 7 7 0 0 0 0 14Z" stroke="currentColor" stroke-width="1.5"/>
+                      <path d="M10 9v4M10 6.3v.1" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+                    </svg>
+                    <p>参数会应用于下一次请求，并随当前会话保留。</p>
+                  </div>
+                </div>
+
+                <footer class="inspector-footer">
+                  <button class="secondary-button" type="button" data-save-params>保存配置</button>
+                  <button class="primary-button compact" type="button" data-apply-params>应用参数</button>
+                </footer>
+              </aside>
+            </div>
+          </section>
+
+          <section class="view" id="view-voice" data-view-panel="voice" hidden>
+            <div class="view-heading">
+              <div>
+                <span class="section-kicker">SPEECH STUDIO</span>
+                <h1>语音工坊</h1>
+                <p>完成普通话语音识别与多音色实时合成，音色可按讯飞授权 ID 扩展。</p>
+              </div>
+              <div class="heading-actions">
+                <span class="mode-badge" id="voiceModeBadge">讯飞未配置</span>
+                <a class="outline-link" href="https://www.xfyun.cn/services/online_tts" target="_blank" rel="noreferrer">
+                  讯飞音色库
+                  <svg viewBox="0 0 16 16" fill="none"><path d="M6 3.5h6.5V10M12.2 3.8 4 12" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+                </a>
+              </div>
+            </div>
+
+            <div class="voice-grid">
+              <section class="surface voice-card">
+                <header class="surface-header">
+                  <div>
+                    <span class="section-kicker">SPEECH TO TEXT</span>
+                    <h2>语音识别</h2>
+                  </div>
+                  <span class="caption-chip">普通话 · 16 kHz</span>
+                </header>
+                <div class="recorder-stage">
+                  <div class="waveform" id="waveform" aria-hidden="true">
+                    <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+                  </div>
+                  <button class="record-button" type="button" id="recordButton" aria-label="开始录音">
+                    <span class="record-ring"></span>
+                    <svg viewBox="0 0 24 24" fill="none">
+                      <rect x="9" y="4" width="6" height="11" rx="3" stroke="currentColor" stroke-width="1.8"/>
+                      <path d="M6 11.5a6 6 0 0 0 12 0M12 17.5V21" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                    </svg>
+                  </button>
+                  <strong id="recordTitle">点击开始录音</strong>
+                  <span id="recordSubtitle">最长 60 秒，或从本地上传音频</span>
+                  <label class="upload-link">
+                    <input id="asrFileInput" type="file" accept="audio/*" hidden />
+                    <svg viewBox="0 0 18 18" fill="none"><path d="M9 12V3.5M5.5 6.8 9 3.3l3.5 3.5M3.5 11.5v2.2c0 .4.3.8.8.8h9.4c.4 0 .8-.3.8-.8v-2.2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    上传音频文件
+                  </label>
+                </div>
+                <div class="transcript-panel">
+                  <div class="transcript-head">
+                    <strong>识别结果</strong>
+                    <button class="mini-button" type="button" id="copyTranscriptButton">复制</button>
+                  </div>
+                  <textarea id="transcriptText" rows="5" placeholder="识别结果会显示在这里，你可以继续编辑..."></textarea>
+                  <div class="transcript-meta">
+                    <span id="transcriptStatus">等待输入音频</span>
+                    <span id="transcriptChars">0 字</span>
+                  </div>
+                </div>
+              </section>
+
+              <section class="surface voice-card">
+                <header class="surface-header">
+                  <div>
+                    <span class="section-kicker">TEXT TO SPEECH</span>
+                    <h2>语音合成</h2>
+                  </div>
+                  <button class="quiet-button" type="button" id="openVoiceImport">
+                    <svg viewBox="0 0 20 20" fill="none"><path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+                    导入音色
+                  </button>
+                </header>
+
+                <div class="voice-library-head">
+                  <div>
+                    <strong>音色库</strong>
+                    <span id="voiceCount">8 个可用音色</span>
+                  </div>
+                  <label class="search-field">
+                    <svg viewBox="0 0 18 18" fill="none"><circle cx="8" cy="8" r="4.5" stroke="currentColor" stroke-width="1.5"/><path d="m11.5 11.5 3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                    <input id="voiceSearch" type="search" placeholder="搜索音色" />
+                  </label>
+                </div>
+                <div class="voice-list" id="voiceList"></div>
+
+                <label class="field-group tts-text-field">
+                  <span class="field-label"><span>合成文本</span><span id="ttsCharCount">0 / 4000</span></span>
+                  <textarea id="ttsText" rows="4" maxlength="4000" placeholder="输入需要转换为语音的文字...">你好，欢迎体验模型体验中心。你可以在这里选择合适的音色、语速和音调，快速生成自然流畅的语音。</textarea>
+                </label>
+
+                <div class="tts-controls">
+                  <label class="slider-field small">
+                    <span class="slider-head"><strong>语速</strong><output id="speedValue">50</output></span>
+                    <input id="ttsSpeed" class="range" type="range" min="0" max="100" value="50" />
+                  </label>
+                  <label class="slider-field small">
+                    <span class="slider-head"><strong>音调</strong><output id="pitchValue">50</output></span>
+                    <input id="ttsPitch" class="range" type="range" min="0" max="100" value="50" />
+                  </label>
+                  <label class="slider-field small">
+                    <span class="slider-head"><strong>音量</strong><output id="volumeValue">50</output></span>
+                    <input id="ttsVolume" class="range" type="range" min="0" max="100" value="50" />
+                  </label>
+                </div>
+
+                <div class="tts-output">
+                  <button class="primary-button tts-button" type="button" id="synthesizeButton">
+                    <svg viewBox="0 0 20 20" fill="none"><path d="M4 8v4h3l4 3.5v-11L7 8H4Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M14 7.2a4 4 0 0 1 0 5.6M16 5a7 7 0 0 1 0 10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                    生成语音
+                  </button>
+                  <div class="audio-player">
+                    <button class="play-button" type="button" id="playTtsButton" aria-label="播放合成语音" disabled>
+                      <svg viewBox="0 0 20 20" fill="none"><path d="m7 5.5 7 4.5-7 4.5v-9Z" fill="currentColor"/></svg>
+                    </button>
+                    <div>
+                      <div class="audio-line"><span id="audioProgress"></span></div>
+                      <small id="audioDuration">尚未生成</small>
+                    </div>
+                    <button class="mini-button" type="button" id="downloadTtsButton" disabled>下载</button>
+                  </div>
+                  <audio id="ttsAudio" hidden></audio>
+                </div>
+              </section>
+            </div>
+          </section>
+
+          <section class="view" id="view-vision" data-view-panel="vision" hidden>
+            <div class="view-heading">
+              <div>
+                <span class="section-kicker">VISION UNDERSTANDING</span>
+                <h1>视觉理解</h1>
+                <p>上传图片到私有 OSS，再让视觉模型完成描述、识别、比较与信息提取。</p>
+              </div>
+              <div class="heading-actions">
+                <span class="mode-badge" id="visionModeBadge">等待配置</span>
+                <label class="model-picker">
+                  <span>视觉模型</span>
+                  <select id="visionModelSelect" aria-label="视觉模型"></select>
+                </label>
+              </div>
+            </div>
+
+            <div class="primary-grid vision-grid">
+              <section class="surface visual-surface">
+                <div class="visual-toolbar">
+                  <div class="step-label"><i>1</i><span><strong>添加图像</strong><small>文件经 OSS 安全中转</small></span></div>
+                  <div class="step-line"></div>
+                  <div class="step-label"><i>2</i><span><strong>发起提问</strong><small>模型返回分析结果</small></span></div>
+                </div>
+
+                <div class="visual-workbench">
+                  <label class="image-dropzone" id="visionDropzone">
+                    <input id="visionFileInput" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden />
+                    <div class="dropzone-empty" id="visionDropzoneEmpty">
+                      <span class="upload-orbit">
+                        <svg viewBox="0 0 32 32" fill="none"><path d="M16 21V8m-5 5 5-5 5 5M7 20v4.5c0 .8.7 1.5 1.5 1.5h15c.8 0 1.5-.7 1.5-1.5V20" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                      </span>
+                      <strong>拖入图片，或点击选择</strong>
+                      <span>PNG、JPG、WEBP、GIF · 最大 50 MB</span>
+                    </div>
+                    <img id="visionPreview" alt="待分析图片预览" hidden />
+                    <button class="remove-image" id="removeVisionImage" type="button" aria-label="移除图片" hidden>
+                      <svg viewBox="0 0 18 18" fill="none"><path d="m5 5 8 8M13 5l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+                    </button>
+                    <div class="upload-overlay" id="visionUploadOverlay" hidden>
+                      <span class="spinner"></span>
+                      <strong id="visionUploadText">正在上传到 OSS</strong>
+                      <div class="progress-track"><i id="visionUploadProgress"></i></div>
+                    </div>
+                  </label>
+
+                  <div class="visual-question">
+                    <label class="field-group">
+                      <span class="field-label"><span>你想了解什么？</span><span>图像将临时授权给模型</span></span>
+                      <textarea id="visionPrompt" rows="5" placeholder="例如：请描述图片内容，并提取其中的关键文字...">请分析这张图片：概括主要对象与场景，提取所有可见文字，并指出值得关注的细节。</textarea>
+                    </label>
+                    <div class="prompt-presets">
+                      <button type="button" data-vision-prompt="请描述这张图片的内容、场景和视觉风格。">描述画面</button>
+                      <button type="button" data-vision-prompt="请提取图片中的全部文字，尽量保留原有层级和格式。">提取文字</button>
+                      <button type="button" data-vision-prompt="请分析这张图片中的界面布局、组件和可用性问题。">分析界面</button>
+                    </div>
+                    <button class="primary-button full" type="button" id="analyzeVisionButton">
+                      <span>开始分析</span>
+                      <svg viewBox="0 0 20 20" fill="none"><path d="m4 10 11-6-3.4 12-2.2-4.1L4 10Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="visual-result" id="visionResult">
+                  <div class="result-empty">
+                    <span>分析结果</span>
+                    <p>上传图片并提问后，模型回复会显示在这里。</p>
+                  </div>
+                </div>
+              </section>
+
+              <aside class="surface inspector" data-parameter-panel>
+                <header class="inspector-header">
+                  <div><span class="section-kicker">VISION CONFIG</span><h2>模型设置</h2></div>
+                  <button class="icon-button subtle" type="button" data-reset-params title="恢复默认参数" aria-label="恢复默认参数">
+                    <svg viewBox="0 0 20 20" fill="none"><path d="M4.5 7.5A6 6 0 1 1 4 12M4.5 3.5v4h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </button>
+                </header>
+                <div class="inspector-scroll">
+                  <label class="field-group">
+                    <span class="field-label"><span>视觉系统提示词</span><span>可选</span></span>
+                    <textarea id="visionSystemPrompt" rows="5" placeholder="限定模型的视觉分析角色...">你是一名专业的视觉分析助手。请客观描述画面，区分事实与推测；提取文字时保持原有结构，不要遗漏小字。</textarea>
+                  </label>
+                  <div class="field-divider"></div>
+                  <label class="slider-field">
+                    <span class="slider-head"><span><strong>Temperature</strong><small>控制描述稳定度</small></span><output id="visionTemperatureValue">0.30</output></span>
+                    <input id="visionTemperature" class="range" type="range" min="0" max="1.5" value="0.3" step="0.1" />
+                  </label>
+                  <label class="numeric-field">
+                    <span><strong>最大输出长度</strong><small>单位：Token</small></span>
+                    <input id="visionMaxTokens" type="number" min="64" max="4096" step="64" value="2048" />
+                  </label>
+                  <div class="capability-stack">
+                    <strong>当前能力</strong>
+                    <span><i class="capability-dot pink"></i> 图像内容理解</span>
+                    <span><i class="capability-dot amber"></i> OCR 与结构化提取</span>
+                    <span><i class="capability-dot blue"></i> 多轮图像追问</span>
+                  </div>
+                </div>
+              </aside>
+            </div>
+          </section>
+
+          <section class="view" id="view-omni" data-view-panel="omni" hidden>
+            <div class="view-heading">
+              <div>
+                <span class="section-kicker">OMNI MODALITY</span>
+                <h1>全模态体验</h1>
+                <p>在同一轮对话中组合文字、图片、音频与视频，让模型跨模态理解并回答。</p>
+              </div>
+              <div class="heading-actions">
+                <span class="mode-badge" id="omniModeBadge">等待配置</span>
+                <label class="model-picker">
+                  <span>全模态模型</span>
+                  <select id="omniModelSelect" aria-label="全模态模型"></select>
+                </label>
+              </div>
+            </div>
+
+            <div class="primary-grid omni-grid">
+              <section class="surface chat-surface omni-surface">
+                <header class="surface-header">
+                  <div><span class="live-indicator"><i></i> 多模态输入</span><h2>组合输入</h2></div>
+                  <button class="quiet-button" type="button" id="clearOmniInputs">清空输入</button>
+                </header>
+                <div class="omni-messages" id="omniMessages">
+                  <article class="message assistant-message welcome-message">
+                    <div class="assistant-avatar omni-avatar">
+                      <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.6"/><path d="M12 4v3M12 17v3M4 12h3M17 12h3M6.3 6.3l2.1 2.1M15.6 15.6l2.1 2.1M17.7 6.3l-2.1 2.1M8.4 15.6l-2.1 2.1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+                    </div>
+                    <div class="message-body">
+                      <div class="message-meta"><strong>全模态助手</strong><span>准备就绪</span></div>
+                      <div class="message-content"><p>添加文件并描述你的任务，我会结合不同模态的信息给出回答。</p></div>
+                    </div>
+                  </article>
+                </div>
+                <div class="composer omni-composer">
+                  <div class="attachment-strip" id="omniAttachments">
+                    <label class="add-attachment">
+                      <input id="omniImageInput" type="file" accept="image/*" hidden />
+                      <svg viewBox="0 0 22 22" fill="none"><rect x="3" y="4" width="16" height="14" rx="2.5" stroke="currentColor" stroke-width="1.5"/><circle cx="8" cy="9" r="1.5" stroke="currentColor" stroke-width="1.3"/><path d="m5.5 16 4-4 3 2.5 2-2 2 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                      <span>图片</span>
+                    </label>
+                    <label class="add-attachment">
+                      <input id="omniAudioInput" type="file" accept="audio/*" hidden />
+                      <svg viewBox="0 0 22 22" fill="none"><path d="M5 12v-2h3l3.5-3.5v11L8 14H5v-2Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M15 8.5a5 5 0 0 1 0 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                      <span>音频</span>
+                    </label>
+                    <label class="add-attachment">
+                      <input id="omniVideoInput" type="file" accept="video/*" hidden />
+                      <svg viewBox="0 0 22 22" fill="none"><rect x="3" y="5" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="m15 9 4-2v8l-4-2V9Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+                      <span>视频</span>
+                    </label>
+                  </div>
+                  <textarea id="omniPrompt" rows="4" maxlength="8000" placeholder="例如：比较图片和音频中的信息是否一致，并总结视频里发生的事件..."></textarea>
+                  <div class="composer-footer">
+                    <label class="toggle-label">
+                      <input id="omniSpeakReply" type="checkbox" />
+                      <span class="toggle"></span>
+                      使用讯飞音色朗读
+                    </label>
+                    <button class="primary-button send-button" type="button" id="sendOmniButton">
+                      <span>发送</span>
+                      <svg viewBox="0 0 20 20" fill="none"><path d="m4 10 11-6-3.4 12-2.2-4.1L4 10Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+                    </button>
+                  </div>
+                </div>
+              </section>
+
+              <aside class="surface inspector" data-parameter-panel>
+                <header class="inspector-header">
+                  <div><span class="section-kicker">OMNI CONFIG</span><h2>理解设置</h2></div>
+                  <button class="icon-button subtle" type="button" data-reset-params title="恢复默认参数" aria-label="恢复默认参数">
+                    <svg viewBox="0 0 20 20" fill="none"><path d="M4.5 7.5A6 6 0 1 1 4 12M4.5 3.5v4h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </button>
+                </header>
+                <div class="inspector-scroll">
+                  <label class="field-group">
+                    <span class="field-label"><span>系统提示词</span><span>当前会话</span></span>
+                    <textarea id="omniSystemPrompt" rows="5">你是一名善于整合图文音视频信息的全模态助手。回答时说明信息来自哪一个输入，并主动指出不确定之处。</textarea>
+                  </label>
+                  <div class="field-divider"></div>
+                  <label class="slider-field">
+                    <span class="slider-head"><span><strong>Temperature</strong><small>控制回答随机性</small></span><output id="omniTemperatureValue">0.60</output></span>
+                    <input id="omniTemperature" class="range" type="range" min="0" max="2" value="0.6" step="0.1" />
+                  </label>
+                  <label class="numeric-field">
+                    <span><strong>最大输出长度</strong><small>单位：Token</small></span>
+                    <input id="omniMaxTokens" type="number" min="64" max="8192" step="64" value="2048" />
+                  </label>
+                  <div class="storage-card">
+                    <div class="storage-icon">
+                      <svg viewBox="0 0 24 24" fill="none"><path d="M6 7.5h12c.8 0 1.5.7 1.5 1.5v8c0 .8-.7 1.5-1.5 1.5H6c-.8 0-1.5-.7-1.5-1.5V9c0-.8.7-1.5 1.5-1.5Z" stroke="currentColor" stroke-width="1.5"/><path d="M8 7.5V6c0-.8.7-1.5 1.5-1.5h5C15.3 4.5 16 5.2 16 6v1.5M8 12h8M8 15h5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                    </div>
+                    <div><strong>OSS 安全中转</strong><p>原始文件保留在私有 Bucket，模型只接收短时签名链接。</p></div>
+                  </div>
+                </div>
+                <footer class="inspector-footer single">
+                  <span>支持 JPG / PNG / MP3 / WAV / MP4</span>
+                </footer>
+              </aside>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+
+    <div class="toast-region" id="toastRegion" aria-live="polite"></div>
+
+    <dialog class="modal" id="providerDialog">
+      <div class="modal-header">
+        <div><span class="section-kicker">CONNECTION STATUS</span><h2>云端服务状态</h2></div>
+        <button class="icon-button" type="button" data-close-dialog="providerDialog" aria-label="关闭">
+          <svg viewBox="0 0 20 20" fill="none"><path d="m5 5 10 10M15 5 5 15" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <div class="provider-list" id="providerList"></div>
+      <div class="guide-callout">
+        <strong>密钥只保存在服务端环境变量中</strong>
+        <p>复制 <code>.env.example</code> 为 <code>.env</code>，填入百炼、讯飞与 OSS 凭证后重启服务即可。</p>
+      </div>
+      <div class="modal-actions">
+        <button class="secondary-button" type="button" data-close-dialog="providerDialog">关闭</button>
+        <button class="primary-button compact" type="button" id="recheckProviders">重新检查</button>
+      </div>
+    </dialog>
+
+    <dialog class="modal small-modal" id="guideDialog">
+      <div class="modal-header">
+        <div><span class="section-kicker">QUICK START</span><h2>接入指南</h2></div>
+        <button class="icon-button" type="button" data-close-dialog="guideDialog" aria-label="关闭">
+          <svg viewBox="0 0 20 20" fill="none"><path d="m5 5 10 10M15 5 5 15" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <ol class="guide-steps">
+        <li><span>01</span><div><strong>连接百炼</strong><p>配置 <code>DASHSCOPE_API_KEY</code>，启用文本、视觉和全模态模型。</p></div></li>
+        <li><span>02</span><div><strong>启用讯飞语音</strong><p>为同一个应用开通 IAT 与 TTS，配置 APP ID、API Key 和 Secret。</p></div></li>
+        <li><span>03</span><div><strong>配置私有 OSS</strong><p>授予指定 Bucket 的 PutObject/GetObject 权限，服务端会自动生成签名链接。</p></div></li>
+      </ol>
+      <div class="modal-actions">
+        <button class="primary-button compact" type="button" data-close-dialog="guideDialog">开始体验</button>
+      </div>
+    </dialog>
+
+    <dialog class="modal small-modal" id="voiceImportDialog">
+      <form id="voiceImportForm">
+        <div class="modal-header">
+          <div><span class="section-kicker">VOICE PACK</span><h2>导入讯飞音色</h2></div>
+          <button class="icon-button" type="button" data-close-dialog="voiceImportDialog" aria-label="关闭">
+            <svg viewBox="0 0 20 20" fill="none"><path d="m5 5 10 10M15 5 5 15" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+        <p class="modal-intro">输入讯飞控制台中已授权的发音人 ID，或导入包含多个音色的 JSON 配置文件。</p>
+        <div class="form-row">
+          <label><span>音色名称</span><input name="voiceName" placeholder="例如：品牌讲解音" required /></label>
+          <label><span>发音人 ID</span><input name="voiceId" placeholder="例如：x4_..." required /></label>
+        </div>
+        <div class="form-row">
+          <label><span>语言</span><select name="voiceLanguage"><option>普通话</option><option>粤语</option><option>方言</option><option>英文</option></select></label>
+          <label><span>风格标签</span><input name="voiceStyle" placeholder="例如：专业 · 讲解" /></label>
+        </div>
+        <label class="file-import-row">
+          <input id="voicePackInput" type="file" accept="application/json,.json" hidden />
+          <svg viewBox="0 0 20 20" fill="none"><path d="M10 13V3.5M6.5 7 10 3.5 13.5 7M4 12.5v3c0 .6.4 1 1 1h10c.6 0 1-.4 1-1v-3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          也可选择音色包 JSON 批量导入
+        </label>
+        <div class="modal-actions">
+          <button class="secondary-button" type="button" data-close-dialog="voiceImportDialog">取消</button>
+          <button class="primary-button compact" type="submit">添加音色</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script src="/app.js" type="module"></script>
+  </body>
+</html>
